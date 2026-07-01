@@ -1,0 +1,39 @@
+# Entorno virtual (uv / venv / pipenv)
+.venv/
+venv/
+env/
+.env
+
+# Archivos compilados y caché de Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Base de datos SQLite local (no se sube al repositorio)
+*.db
+*.sqlite3
+
+# Archivos de configuración de editores e IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Variables de entorno sensibles (claves, tokens)
+.env
+.env.local
+.env.*.local
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos de dependencias generados (si usas uv)
+uv.lock              # Opcional: algunos equipos lo versionan, pero normalmente se regenera
+requirements.txt     # Solo si lo generas con pip freeze, de lo contrario es mejor gestionarlo con pyproject.toml
+
+# Jupyter Notebooks (si los usas)
+.ipynb_checkpoints/
