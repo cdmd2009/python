@@ -72,3 +72,5 @@ class ClienteCreate(ClienteBase):
 class ClienteRead(ClienteBase):
     id: int
     facturas: List[FacturaRead] = []
+
+#cambio 1
