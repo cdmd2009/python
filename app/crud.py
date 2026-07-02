@@ -1,97 +1,92 @@
-from sqlalchemy.orm import Session
-from . import models, schemas
+from sqlmodel import Session, select
+from . import models
 
-# ========== CLIENTES ==========
-def get_cliente(db: Session, cliente_id: int):
-    return db.query(models.Cliente).filter(models.Cliente.id == cliente_id).first()
+# ---------- CLIENTES ----------
+def get_cliente(session: Session, cliente_id: int) -> models.Cliente:
+    return session.get(models.Cliente, cliente_id)
 
-def get_clientes(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.Cliente).offset(skip).limit(limit).all()
+def get_clientes(session: Session, skip: int = 0, limit: int = 100) -> list[models.Cliente]:
+    return session.exec(select(models.Cliente).offset(skip).limit(limit)).all()
 
-def create_cliente(db: Session, cliente: schemas.ClienteCreate):
-    db_cliente = models.Cliente(**cliente.model_dump())
-    db.add(db_cliente)
-    db.commit()
-    db.refresh(db_cliente)
+def create_cliente(session: Session, cliente: models.ClienteCreate) -> models.Cliente:
+    db_cliente = models.Cliente.from_orm(cliente)  # o models.Cliente(**cliente.dict())
+    session.add(db_cliente)
+    session.commit()
+    session.refresh(db_cliente)
     return db_cliente
 
-def update_cliente(db: Session, cliente_id: int, cliente: schemas.ClienteCreate):
-    db_cliente = get_cliente(db, cliente_id)
+def update_cliente(session: Session, cliente_id: int, cliente_data: models.ClienteCreate) -> models.Cliente | None:
+    db_cliente = get_cliente(session, cliente_id)
     if db_cliente:
-        update_data = cliente.model_dump()
-        for key, value in update_data.items():
+        for key, value in cliente_data.dict().items():
             setattr(db_cliente, key, value)
-        db.commit()
-        db.refresh(db_cliente)
+        session.commit()
+        session.refresh(db_cliente)
     return db_cliente
 
-def delete_cliente(db: Session, cliente_id: int):
-    db_cliente = get_cliente(db, cliente_id)
+def delete_cliente(session: Session, cliente_id: int) -> models.Cliente | None:
+    db_cliente = get_cliente(session, cliente_id)
     if db_cliente:
-        db.delete(db_cliente)
-        db.commit()
+        session.delete(db_cliente)
+        session.commit()
     return db_cliente
 
+# ---------- FACTURAS ----------
+def get_factura(session: Session, factura_id: int) -> models.Factura:
+    return session.get(models.Factura, factura_id)
 
-# ========== FACTURAS ==========
-def get_factura(db: Session, factura_id: int):
-    return db.query(models.Factura).filter(models.Factura.id == factura_id).first()
+def get_facturas(session: Session, skip: int = 0, limit: int = 100) -> list[models.Factura]:
+    return session.exec(select(models.Factura).offset(skip).limit(limit)).all()
 
-def get_facturas(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.Factura).offset(skip).limit(limit).all()
-
-def create_factura(db: Session, factura: schemas.FacturaCreate):
-    db_factura = models.Factura(**factura.model_dump())
-    db.add(db_factura)
-    db.commit()
-    db.refresh(db_factura)
+def create_factura(session: Session, factura: models.FacturaCreate) -> models.Factura:
+    db_factura = models.Factura.from_orm(factura)
+    session.add(db_factura)
+    session.commit()
+    session.refresh(db_factura)
     return db_factura
 
-def update_factura(db: Session, factura_id: int, factura: schemas.FacturaCreate):
-    db_factura = get_factura(db, factura_id)
+def update_factura(session: Session, factura_id: int, factura_data: models.FacturaCreate) -> models.Factura | None:
+    db_factura = get_factura(session, factura_id)
     if db_factura:
-        update_data = factura.model_dump()
-        for key, value in update_data.items():
+        for key, value in factura_data.dict().items():
             setattr(db_factura, key, value)
-        db.commit()
-        db.refresh(db_factura)
+        session.commit()
+        session.refresh(db_factura)
     return db_factura
 
-def delete_factura(db: Session, factura_id: int):
-    db_factura = get_factura(db, factura_id)
+def delete_factura(session: Session, factura_id: int) -> models.Factura | None:
+    db_factura = get_factura(session, factura_id)
     if db_factura:
-        db.delete(db_factura)
-        db.commit()
+        session.delete(db_factura)
+        session.commit()
     return db_factura
 
+# ---------- TRANSACCIONES ----------
+def get_transaccion(session: Session, transaccion_id: int) -> models.Transaccion:
+    return session.get(models.Transaccion, transaccion_id)
 
-# ========== TRANSACCIONES ==========
-def get_transaccion(db: Session, transaccion_id: int):
-    return db.query(models.Transaccion).filter(models.Transaccion.id == transaccion_id).first()
+def get_transacciones(session: Session, skip: int = 0, limit: int = 100) -> list[models.Transaccion]:
+    return session.exec(select(models.Transaccion).offset(skip).limit(limit)).all()
 
-def get_transacciones(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.Transaccion).offset(skip).limit(limit).all()
-
-def create_transaccion(db: Session, transaccion: schemas.TransaccionCreate, factura_id: int):
-    db_trans = models.Transaccion(**transaccion.model_dump(), factura_id=factura_id)
-    db.add(db_trans)
-    db.commit()
-    db.refresh(db_trans)
+def create_transaccion(session: Session, transaccion: models.TransaccionCreate, factura_id: int) -> models.Transaccion:
+    db_trans = models.Transaccion(**transaccion.dict(), factura_id=factura_id)
+    session.add(db_trans)
+    session.commit()
+    session.refresh(db_trans)
     return db_trans
 
-def update_transaccion(db: Session, transaccion_id: int, transaccion: schemas.TransaccionCreate):
-    db_trans = get_transaccion(db, transaccion_id)
+def update_transaccion(session: Session, transaccion_id: int, trans_data: models.TransaccionCreate) -> models.Transaccion | None:
+    db_trans = get_transaccion(session, transaccion_id)
     if db_trans:
-        update_data = transaccion.model_dump()
-        for key, value in update_data.items():
+        for key, value in trans_data.dict().items():
             setattr(db_trans, key, value)
-        db.commit()
-        db.refresh(db_trans)
+        session.commit()
+        session.refresh(db_trans)
     return db_trans
 
-def delete_transaccion(db: Session, transaccion_id: int):
-    db_trans = get_transaccion(db, transaccion_id)
+def delete_transaccion(session: Session, transaccion_id: int) -> models.Transaccion | None:
+    db_trans = get_transaccion(session, transaccion_id)
     if db_trans:
-        db.delete(db_trans)
-        db.commit()
+        session.delete(db_trans)
+        session.commit()
     return db_trans

@@ -1,35 +1,57 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey
-from sqlalchemy.orm import relationship
-from .database import Base
+from typing import Optional, List
+from sqlmodel import Field, SQLModel, Relationship
 
-class Cliente(Base):
-    __tablename__ = "clientes"
+# ---------- Transacción ----------
+class TransaccionBase(SQLModel):
+    monto: float
+    tipo: str  # "pago" o "cargo"
 
-    id = Column(Integer, primary_key=True, index=True)
-    nombre = Column(String, index=True)
-    email = Column(String, unique=True, index=True)
-
-    facturas = relationship("Factura", back_populates="cliente", cascade="all, delete-orphan")
-
-
-class Factura(Base):
-    __tablename__ = "facturas"
-
-    id = Column(Integer, primary_key=True, index=True)
-    descripcion = Column(String)
-    monto = Column(Float)
-    cliente_id = Column(Integer, ForeignKey("clientes.id"))
-
-    cliente = relationship("Cliente", back_populates="facturas")
-    transacciones = relationship("Transaccion", back_populates="factura", cascade="all, delete-orphan")
-
-
-class Transaccion(Base):
+class Transaccion(TransaccionBase, table=True):
     __tablename__ = "transacciones"
+    id: Optional[int] = Field(default=None, primary_key=True)
+    factura_id: int = Field(foreign_key="facturas.id")
+    factura: "Factura" = Relationship(back_populates="transacciones")
 
-    id = Column(Integer, primary_key=True, index=True)
-    monto = Column(Float)
-    tipo = Column(String)  # "pago" o "cargo"
-    factura_id = Column(Integer, ForeignKey("facturas.id"))
+class TransaccionCreate(TransaccionBase):
+    pass
 
-    factura = relationship("Factura", back_populates="transacciones")
+class TransaccionRead(TransaccionBase):
+    id: int
+    factura_id: int
+
+# ---------- Factura ----------
+class FacturaBase(SQLModel):
+    descripcion: str
+    monto: float
+
+class Factura(FacturaBase, table=True):
+    __tablename__ = "facturas"
+    id: Optional[int] = Field(default=None, primary_key=True)
+    cliente_id: int = Field(foreign_key="clientes.id")
+    cliente: "Cliente" = Relationship(back_populates="facturas")
+    transacciones: List[Transaccion] = Relationship(back_populates="factura")
+
+class FacturaCreate(FacturaBase):
+    cliente_id: int
+
+class FacturaRead(FacturaBase):
+    id: int
+    cliente_id: int
+    transacciones: List[TransaccionRead] = []
+
+# ---------- Cliente ----------
+class ClienteBase(SQLModel):
+    nombre: str
+    email: str
+
+class Cliente(ClienteBase, table=True):
+    __tablename__ = "clientes"
+    id: Optional[int] = Field(default=None, primary_key=True)
+    facturas: List[Factura] = Relationship(back_populates="cliente")
+
+class ClienteCreate(ClienteBase):
+    pass
+
+class ClienteRead(ClienteBase):
+    id: int
+    facturas: List[FacturaRead] = []

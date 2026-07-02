@@ -1,17 +1,17 @@
 from fastapi import FastAPI
-from app.database import engine, Base
+from sqlmodel import SQLModel
+from app.database import engine
 from app.routers import clientes, facturas, transacciones
 
-# Crea todas las tablas en la BD (si no existen)
-Base.metadata.create_all(bind=engine)
+# Crear todas las tablas
+SQLModel.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="API de Clientes, Facturas y Transacciones",
-    description="CRUD completo con relaciones",
-    version="1.0.0"
+    description="CRUD completo con SQLModel",
+    version="2.0.0"
 )
 
-# Incluir los routers
 app.include_router(clientes.router)
 app.include_router(facturas.router)
 app.include_router(transacciones.router)

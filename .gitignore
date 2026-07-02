@@ -33,7 +33,6 @@ Thumbs.db
 
 # Archivos de dependencias generados (si usas uv)
 uv.lock              # Opcional: algunos equipos lo versionan, pero normalmente se regenera
-requirements.txt     # Solo si lo generas con pip freeze, de lo contrario es mejor gestionarlo con pyproject.toml
 
 # Jupyter Notebooks (si los usas)
 .ipynb_checkpoints/
