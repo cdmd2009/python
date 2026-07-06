@@ -254,3 +254,4 @@ def delete_transaccion(session: Session, transaccion_id: int) -> models.Transacc
             session.add(factura)
             session.commit()
     return db_trans
+#entregado
